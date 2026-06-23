@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DLSAT PREMIER LEAGUE · Live Scores</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --bg:#0a2e2a;--surface:rgba(18,82,73,0.7);--text:#d4f7f0;
+      --gold:#fbbf24;--gold-light:#fde68a;--promo:#6ee7b7;--rele:#f87171;
+      --border:rgba(251,191,36,0.6);--grad:linear-gradient(135deg,#b45309,#d97706,#f59e0b,#fbbf24)
+    }
+    body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+    .orbs{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+    .orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:0.4;animation:drift 20s infinite alternate}
+    .orb:nth-child(1){width:400px;height:400px;background:rgba(251,191,36,0.2);top:-100px;left:-100px}
+    .orb:nth-child(2){width:350px;height:350px;background:rgba(245,158,11,0.15);bottom:-80px;right:-80px;animation-delay:-7s}
+    .orb:nth-child(3){width:300px;height:300px;background:rgba(251,191,36,0.15);top:50%;left:40%;animation-delay:-14s}
+    @keyframes drift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(60px,-40px) scale(1.2)}}
+    .app{position:relative;z-index:5;max-width:1200px;margin:0 auto;padding:1rem;display:flex;flex-direction:column;gap:1rem}
+    .header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.8rem;background:var(--surface);backdrop-filter:blur(30px);border:2px solid var(--border);border-radius:3rem;padding:0.8rem 1.5rem;box-shadow:0 20px 50px rgba(0,0,0,0.3)}
+    .logo{display:flex;align-items:center;gap:0.8rem}
+    .crown{width:48px;height:48px;background:var(--grad);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#0a2e2a}
+    .title{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;background:linear-gradient(135deg,#0f766e,#14b8a6,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .badge{background:var(--grad);padding:0.4rem 1.2rem;border-radius:3rem;font-weight:800;font-size:0.85rem;color:#0a2e2a;display:flex;align-items:center;gap:0.4rem}
+    .live-dot{display:flex;align-items:center;gap:0.3rem;font-size:0.7rem;font-weight:700;background:rgba(110,231,183,0.2);padding:0.3rem 0.8rem;border-radius:2rem;border:1px solid var(--promo);color:var(--promo)}
+    .dot{width:7px;height:7px;background:var(--promo);border-radius:50%;animation:blink 1.5s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+    .card{background:var(--surface);backdrop-filter:blur(30px);border:2px solid var(--border);border-radius:1.5rem;padding:1.2rem;box-shadow:0 20px 50px rgba(0,0,0,0.3)}
+    .card h2{font-family:'Syne',sans-serif;color:var(--gold-light);margin-bottom:0.8rem;font-size:1.2rem}
+    .stats{display:flex;gap:0.8rem;flex-wrap:wrap}
+    .stat{flex:1;min-width:120px;background:rgba(0,0,0,0.2);border-radius:1rem;padding:0.7rem;text-align:center;border:1px solid var(--border)}
+    .stat-val{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--gold)}
+    .stat-lbl{font-size:0.65rem;text-transform:uppercase;color:#8de3d0;margin-top:0.2rem}
+    .table-wrap{overflow-x:auto;border-radius:0.8rem}
+    table{width:100%;border-collapse:collapse;min-width:600px;background:rgba(0,0,0,0.2);font-size:0.82rem}
+    th{background:#155e54;padding:0.6rem;text-align:left;font-size:0.7rem;text-transform:uppercase;color:var(--gold);border-bottom:3px solid #f59e0b}
+    td{padding:0.6rem;border-bottom:1px solid var(--border);font-weight:600}
+    tr:hover{background:rgba(251,191,36,0.08)}
+    .promo{border-left:4px solid var(--promo);background:rgba(110,231,183,0.1)}
+    .rele{border-left:4px solid var(--rele);background:rgba(248,113,113,0.1)}
+    .rank{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-weight:900;font-size:0.75rem;background:#186b5f}
+    .rank.gold{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#0a2e2a}
+    .rank.silver{background:linear-gradient(135deg,#c0c0c0,#a0a0a0);color:#0a2e2a}
+    .rank.bronze{background:linear-gradient(135deg,#cd7f32,#a0522d);color:#fff}
+    .pts{font-size:1.1rem;font-weight:900;color:var(--gold)}
+    .up{color:var(--promo);font-size:0.6rem;margin-left:0.2rem}
+    .down{color:var(--rele);font-size:0.6rem;margin-left:0.2rem}
+    .fixtures{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0.8rem}
+    .round{background:#155e54;border-radius:1rem;padding:0.8rem;border:2px solid var(--border)}
+    .round h3{color:var(--gold);margin-bottom:0.5rem;font-size:0.8rem}
+    .match{background:rgba(0,0,0,0.2);border-radius:0.7rem;padding:0.5rem;margin-bottom:0.3rem;border:1px solid rgba(251,191,36,0.3)}
+    .match-label{font-size:0.6rem;text-transform:uppercase;color:var(--gold-light);margin-bottom:0.2rem}
+    .match-row{display:flex;align-items:center;justify-content:space-between;gap:0.2rem;font-size:0.75rem;font-weight:700}
+    .match-row input{width:32px;background:#186b5f;border:1px solid var(--border);border-radius:0.4rem;padding:0.1rem;text-align:center;color:#fff;font-weight:700;font-size:0.7rem}
+    .match-row input:disabled{opacity:0.6}
+    .vs{color:var(--gold);font-weight:900;font-size:0.7rem}
+    .admin-bar{display:flex;align-items:center;flex-wrap:wrap;gap:0.6rem;background:rgba(0,0,0,0.3);border-radius:2.5rem;padding:0.6rem 1.2rem;border:2px solid var(--border)}
+    .admin-bar input{background:#186b5f;border:1px solid var(--border);border-radius:2rem;padding:0.4rem 0.8rem;color:#fff;outline:none;font-size:0.8rem;width:120px}
+    .btn{border:none;border-radius:2rem;padding:0.4rem 1rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:0.3rem;font-size:0.78rem;transition:all 0.3s}
+    .btn:active{transform:scale(0.95)}
+    .btn-gold{background:var(--grad);color:#0a2e2a}
+    .btn-save{background:#f59e0b;color:#0a2e2a;font-weight:900;box-shadow:0 4px 15px rgba(251,191,36,0.4);animation:savePulse 2s infinite}
+    @keyframes savePulse{0%,100%{box-shadow:0 4px 15px rgba(251,191,36,0.4)}50%{box-shadow:0 8px 30px rgba(251,191,36,0.8)}}
+    .btn-outline{background:transparent;border:2px solid var(--gold);color:var(--gold)}
+    .btn-danger{background:rgba(248,113,113,0.2);border:2px solid var(--rele);color:var(--rele)}
+    .scorers-list{display:flex;flex-direction:column;gap:0.3rem}
+    .scorer{display:flex;justify-content:space-between;background:rgba(0,0,0,0.2);padding:0.4rem 0.8rem;border-radius:1rem;border:1px solid var(--border);font-weight:700;font-size:0.82rem}
+    .notif{position:fixed;top:15px;right:15px;background:var(--surface);backdrop-filter:blur(20px);border:2px solid var(--border);border-radius:1.5rem;padding:0.8rem 1.5rem;font-weight:700;z-index:1000;opacity:0;transform:translateY(-20px);transition:all 0.4s ease;pointer-events:none;font-size:0.8rem}
+    .notif.show{opacity:1;transform:translateY(0)}
+    .notif.ok{border-color:var(--promo);color:var(--promo)}
+    .notif.err{border-color:var(--rele);color:var(--rele)}
+    .footer{text-align:center;padding:0.5rem;font-size:0.7rem;color:#8de3d0;opacity:0.7}
+    .token-section{display:none;margin-top:0.5rem;padding:0.5rem;background:rgba(0,0,0,0.3);border-radius:1rem;border:1px solid var(--border)}
+    .token-section.show{display:block}
+    .token-section input{width:100%;background:#186b5f;border:1px solid var(--border);border-radius:1rem;padding:0.4rem 0.8rem;color:#fff;outline:none;font-size:0.75rem;margin-top:0.3rem}
+    @media(max-width:768px){.app{padding:0.5rem}.header{padding:0.6rem 1rem;border-radius:2rem}.fixtures{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="orbs"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+  <div class="notif" id="notif"></div>
+
+  <div class="app">
+    <header class="header">
+      <div class="logo"><div class="crown"><i class="fas fa-crown"></i></div><div class="title">DLSAT PREMIER LEAGUE</div></div>
+      <div class="badge"><i class="fas fa-trophy"></i> LA LIGA</div>
+      <div class="live-dot"><span class="dot"></span> <span id="syncStat">READY</span></div>
+    </header>
+
+    <div class="stats" id="statsBar">
+      <div class="stat"><div class="stat-val" id="totalMatches">0</div><div class="stat-lbl">Matches</div></div>
+      <div class="stat"><div class="stat-val" id="totalGoals">0</div><div class="stat-lbl">Goals</div></div>
+      <div class="stat"><div class="stat-val" id="avgGoals">0.0</div><div class="stat-lbl">Avg/Match</div></div>
+      <div class="stat"><div class="stat-val" id="topScorer">-</div><div class="stat-lbl">Top Scorer</div></div>
+    </div>
+
+    <div class="card"><h2><i class="fas fa-medal"></i> Standings</h2><div class="table-wrap"><table><thead><tr><th>#</th><th>Team</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody id="tableBody"></tbody></table></div></div>
+
+    <div class="card"><h2><i class="fas fa-calendar-star"></i> Fixtures</h2><div class="fixtures" id="fixturesContainer"></div></div>
+
+    <div class="card"><h2><i class="fas fa-futbol"></i> Top Scorers</h2><div class="scorers-list" id="scorersList"></div></div>
+
+    <div class="admin-bar">
+      <i class="fas fa-shield-haltered" style="color:var(--gold);"></i>
+      <input type="password" id="adminPassword" placeholder="Password">
+      <button class="btn btn-gold" id="loginBtn"><i class="fas fa-key"></i> Login</button>
+      <span id="adminStatus" style="font-weight:800;color:var(--gold-light);"></span>
+      <button class="btn btn-save" id="saveBtn" style="display:none;"><i class="fas fa-save"></i> SAVE</button>
+      <button class="btn btn-outline" id="logoutBtn" style="display:none;"><i class="fas fa-sign-out-alt"></i> Exit</button>
+      <button class="btn btn-danger" id="resetBtn" style="display:none;"><i class="fas fa-undo"></i> Reset</button>
+      <button class="btn btn-outline" id="tokenBtn" style="display:none;font-size:0.7rem;"><i class="fas fa-key"></i> Set Token</button>
+    </div>
+
+    <div class="token-section" id="tokenSection">
+      <label style="font-size:0.7rem;color:var(--gold-light);">GitHub Token (secret):</label>
+      <input type="password" id="tokenInput" placeholder="Paste your GitHub token here...">
+      <button class="btn btn-gold" id="saveTokenBtn" style="margin-top:0.3rem;width:100%;"><i class="fas fa-check"></i> Save Token Securely</button>
+      <small style="color:#8de3d0;font-size:0.6rem;">Token only saved in YOUR browser, never uploaded to GitHub</small>
+    </div>
+
+    <div class="footer">🏆 DLSAT Premier League · Live Score Center</div>
+  </div>
+
+  <script>
+    (()=>{
+      const ADMIN_PASS="Dlsat2026";
+      const TOTAL_TEAMS=20;
+      const GIST_ID_KEY="dlsat_gist_id";
+      const TOKEN_KEY="dlsat_github_token";
+
+      const teamNames=["Aether FC","Borealis Utd","Cyan Titans","Driftwood","Echo Valley","Frostbourne","Glimmer AFC","Halcyon City","Ivory Coast","Jade Dragons","Karma Wolves","Lumina Sport","Mystic Rangers","Nebula Kings","Opal United","Phoenix Rise","Quartz Athletic","Radiant FC","Solar Flare","Tempest Storm"];
+
+      let teams=teamNames.map((n,i)=>({id:i,name:n,played:0,wins:0,draws:0,losses:0,gf:0,ga:0,gd:0,points:0}));
+      const allRounds=[];
+      const pairings=[];
+      for(let i=0;i<TOTAL_TEAMS;i++) for(let j=i+1;j<TOTAL_TEAMS;j++) pairings.push([i,j]);
+      for(let r=0;r<TOTAL_TEAMS-1;r++){
+        const rm=[];
+        for(let k=0;k<pairings.length;k++){
+          if(k%(TOTAL_TEAMS-1)===r) rm.push({home:pairings[k][0],away:pairings[k][1],h1:null,a1:null,h2:null,a2:null});
+        }
+        allRounds.push({round:r+1,matches:rm,date:`June ${20+r}, 2026`});
+      }
+
+      let isAdmin=false;
+      const tableBody=document.getElementById('tableBody');
+      const fixturesContainer=document.getElementById('fixturesContainer');
+      const adminPassword=document.getElementById('adminPassword');
+      const loginBtn=document.getElementById('loginBtn');
+      const logoutBtn=document.getElementById('logoutBtn');
+      const resetBtn=document.getElementById('resetBtn');
+      const saveBtn=document.getElementById('saveBtn');
+      const tokenBtn=document.getElementById('tokenBtn');
+      const adminStatus=document.getElementById('adminStatus');
+      const scorersList=document.getElementById('scorersList');
+      const notif=document.getElementById('notif');
+      const syncStat=document.getElementById('syncStat');
+      const tokenSection=document.getElementById('tokenSection');
+      const tokenInput=document.getElementById('tokenInput');
+      const saveTokenBtn=document.getElementById('saveTokenBtn');
+
+      function getToken(){return localStorage.getItem(TOKEN_KEY)||'';}
+      function getGistId(){return localStorage.getItem(GIST_ID_KEY)||'';}
+
+      function notify(msg,type='ok'){
+        notif.textContent=msg;notif.className=`notif show ${type}`;
+        clearTimeout(notif._t);notif._t=setTimeout(()=>notif.classList.remove('show'),3000);
+      }
+
+      function getData(){
+        return allRounds.map(r=>({round:r.round,matches:r.matches.map(m=>({home:m.home,away:m.away,h1:m.h1,a1:m.a1,h2:m.h2,a2:m.a2}))}));
+      }
+
+      function applyData(data){
+        if(!data||!Array.isArray(data)) return 0;
+        let c=0;
+        data.forEach(sr=>{
+          const r=allRounds.find(x=>x.round===sr.round);
+          if(r) sr.matches.forEach(sm=>{
+            const m=r.matches.find(x=>x.home===sm.home&&x.away===sm.away);
+            if(m){m.h1=sm.h1;m.a1=sm.a1;m.h2=sm.h2;m.a2=sm.a2;c++;}
+          });
+        });
+        return c;
+      }
+
+      function recalc(){
+        teams.forEach(t=>{t.played=0;t.wins=0;t.draws=0;t.losses=0;t.gf=0;t.ga=0;t.points=0;});
+        allRounds.forEach(r=>r.matches.forEach(m=>{
+          if(m.h1!==null&&m.a1!==null){
+            const ht=teams.find(t=>t.id===m.home),at=teams.find(t=>t.id===m.away);
+            if(ht&&at){
+              ht.played++;at.played++;ht.gf+=m.h1;ht.ga+=m.a1;at.gf+=m.a1;at.ga+=m.h1;
+              if(m.h1>m.a1){ht.wins++;at.losses++;ht.points+=3;}
+              else if(m.h1<m.a1){at.wins++;ht.losses++;at.points+=3;}
+              else{ht.draws++;at.draws++;ht.points++;at.points++;}
+            }
+          }
+          if(m.h2!==null&&m.a2!==null){
+            const ht=teams.find(t=>t.id===m.away),at=teams.find(t=>t.id===m.home);
+            if(ht&&at){
+              ht.played++;at.played++;ht.gf+=m.h2;ht.ga+=m.a2;at.gf+=m.a2;at.ga+=m.h2;
+              if(m.h2>m.a2){ht.wins++;at.losses++;ht.points+=3;}
+              else if(m.h2<m.a2){at.wins++;ht.losses++;at.points+=3;}
+              else{ht.draws++;at.draws++;ht.points++;at.points++;}
+            }
+          }
+        }));
+        teams.forEach(t=>{t.gd=t.gf-t.ga;});
+      }
+
+      function sorted(){return [...teams].sort((a,b)=>b.points-a.points||b.gd-a.gd||b.gf-a.gf);}
+
+      function renderTable(){
+        const s=sorted();
+        tableBody.innerHTML=s.map((t,i)=>{
+          const p=i+1;
+          let cls='',extra='';
+          if(p<=3){cls='promo';extra='<span class="up">▲ PROMOTION</span>';}
+          else if(p>=TOTAL_TEAMS-2){cls='rele';extra='<span class="down">▼ RELEGATION</span>';}
+          let badge='';
+          if(p===1) badge='<span class="rank gold">🥇</span>';
+          else if(p===2) badge='<span class="rank silver">🥈</span>';
+          else if(p===3) badge='<span class="rank bronze">🥉</span>';
+          else badge=`<span class="rank">${p}</span>`;
+          return `<tr class="${cls}"><td>${badge}</td><td>${t.name}${extra}</td><td>${t.played}</td><td>${t.wins}</td><td>${t.draws}</td><td>${t.losses}</td><td>${t.gd}</td><td class="pts">${t.points}</td></tr>`;
+        }).join('');
+      }
+
+      function renderFixtures(){
+        fixturesContainer.innerHTML=allRounds.map(r=>`<div class="round"><h3>🔶 Round ${r.round} - ${r.date}</h3>${r.matches.map((m,i)=>{
+          const hn=teams.find(t=>t.id===m.home)?.name||'?';
+          const an=teams.find(t=>t.id===m.away)?.name||'?';
+          return `<div class="match"><div class="match-label">⚔️ ${hn} vs ${an} (2 legs)</div>
+          <div class="match-row" data-r="${r.round}" data-i="${i}" data-l="1">
+            <span>${hn}</span>
+            <span><input class="hg" value="${m.h1??''}" placeholder="-" ${!isAdmin?'disabled':''}> <span class="vs">VS</span> <input class="ag" value="${m.a1??''}" placeholder="-" ${!isAdmin?'disabled':''}></span>
+            <span>${an}</span>
+          </div>
+          <div class="match-row" data-r="${r.round}" data-i="${i}" data-l="2" style="margin-top:3px;">
+            <span>${an}</span>
+            <span><input class="hg" value="${m.h2??''}" placeholder="-" ${!isAdmin?'disabled':''}> <span class="vs">VS</span> <input class="ag" value="${m.a2??''}" placeholder="-" ${!isAdmin?'disabled':''}></span>
+            <span>${hn}</span>
+          </div></div>`;
+        }).join('')}</div>`).join('');
+        if(isAdmin) document.querySelectorAll('.hg,.ag').forEach(inp=>inp.addEventListener('change',handleScore));
+      }
+
+      function handleScore(e){
+        if(!isAdmin) return;
+        const row=e.target.closest('.match-row');
+        if(!row) return;
+        const rn=+row.dataset.r,mi=+row.dataset.i,leg=row.dataset.l;
+        const round=allRounds.find(r=>r.round===rn);
+        if(!round) return;
+        const m=round.matches[mi];
+        const hi=row.querySelector('.hg'),ai=row.querySelector('.ag');
+        const hv=hi.value.trim()===''?null:Math.max(0,parseInt(hi.value)||0);
+        const av=ai.value.trim()===''?null:Math.max(0,parseInt(ai.value)||0);
+        if(leg==='1'){m.h1=hv;m.a1=av;} else{m.h2=hv;m.a2=av;}
+        recalc();renderTable();updateStats();renderScorers();
+      }
+
+      function updateStats(){
+        let tm=0,tg=0;
+        allRounds.forEach(r=>r.matches.forEach(m=>{
+          if(m.h1!==null&&m.a1!==null){tm++;tg+=m.h1+m.a1;}
+          if(m.h2!==null&&m.a2!==null){tm++;tg+=m.h2+m.a2;}
+        }));
+        document.getElementById('totalMatches').textContent=tm;
+        document.getElementById('totalGoals').textContent=tg;
+        document.getElementById('avgGoals').textContent=tm?(tg/tm).toFixed(1):'0.0';
+        document.getElementById('topScorer').textContent=sorted()[0]?.name||'-';
+      }
+
+      function renderScorers(){
+        scorersList.innerHTML=[...teams].sort((a,b)=>b.gf-a.gf).slice(0,5).map((t,i)=>`<div class="scorer"><span>${i+1}. ${t.name}</span><strong>${t.gf} goals</strong></div>`).join('');
+      }
+
+      function renderAll(){renderTable();renderFixtures();updateStats();renderScorers();}
+
+      // ===== SAVE TO CLOUD =====
+      async function saveToCloud(){
+        const token=getToken();
+        const gistId=getGistId();
+        if(!token){notify('❌ Set GitHub Token first! Click "Set Token" button','err');return;}
+        if(!gistId){notify('❌ No Gist ID! Save once to create.','err');return;}
+        
+        saveBtn.innerHTML='⏳ Saving...';saveBtn.disabled=true;syncStat.textContent='SAVING...';
+        try{
+          const data=getData();
+          const url=`https://api.github.com/gists/${gistId}`;
+          const body={description:'DLSAT Scores',files:{'dlsat.json':{content:JSON.stringify(data)}}};
+          const res=await fetch(url,{method:'PATCH',headers:{'Authorization':`token ${token}`,'Content-Type':'application/json'},body:JSON.stringify(body)});
+          if(res.ok){
+            syncStat.textContent='LIVE';notify('✅ Saved to cloud! All users updated.');
+          }else{
+            const err=await res.json();
+            throw new Error(err.message||'Save failed');
+          }
+        }catch(e){
+          syncStat.textContent='ERROR';notify('❌ '+e.message,'err');
+        }
+        saveBtn.innerHTML='<i class="fas fa-save"></i> SAVE';saveBtn.disabled=false;
+      }
+
+      // ===== CREATE GIST (First time) =====
+      async function createGist(){
+        const token=getToken();
+        if(!token){notify('❌ Set GitHub Token first!','err');return;}
+        
+        saveBtn.innerHTML='⏳ Creating...';saveBtn.disabled=true;
+        try{
+          const data=getData();
+          const body={description:'DLSAT Premier League Scores',public:true,files:{'dlsat.json':{content:JSON.stringify(data)}}};
+          const res=await fetch('https://api.github.com/gists',{method:'POST',headers:{'Authorization':`token ${token}`,'Content-Type':'application/json'},body:JSON.stringify(body)});
+          if(res.ok){
+            const json=await res.json();
+            localStorage.setItem(GIST_ID_KEY,json.id);
+            syncStat.textContent='LIVE';
+            notify('✅ Gist created! Now click SAVE to update.');
+            console.log('New Gist ID:',json.id);
+          }else throw new Error('Failed to create');
+        }catch(e){
+          notify('❌ Create failed! Check token.','err');
+        }
+        saveBtn.innerHTML='<i class="fas fa-save"></i> SAVE';saveBtn.disabled=false;
+      }
+
+      // ===== LOAD FROM CLOUD =====
+      async function loadFromCloud(){
+        const gistId=getGistId();
+        if(!gistId){syncStat.textContent='NO DATA';return;}
+        syncStat.textContent='LOADING...';
+        try{
+          const res=await fetch(`https://api.github.com/gists/${gistId}`);
+          if(res.ok){
+            const json=await res.json();
+            const file=json.files?.['dlsat.json'];
+            if(file?.content){
+              const data=JSON.parse(file.content);
+              applyData(data);recalc();renderAll();syncStat.textContent='LIVE';
+            }
+          }
+        }catch(e){syncStat.textContent='OFFLINE';}
+      }
+
+      async function resetAll(){
+        if(confirm('⚠️ Delete ALL scores?')){
+          allRounds.forEach(r=>r.matches.forEach(m=>{m.h1=null;m.a1=null;m.h2=null;m.a2=null;}));
+          recalc();renderAll();
+          if(getGistId()) await saveToCloud();
+          notify('🗑️ Reset done');
+        }
+      }
+
+      function updateAdminUI(){
+        adminStatus.textContent=isAdmin?'🟢 Admin':'';
+        [saveBtn,logoutBtn,resetBtn,tokenBtn].forEach(b=>b.style.display=isAdmin?'inline-flex':'none');
+        adminPassword.style.display=isAdmin?'none':'inline-block';
+        loginBtn.style.display=isAdmin?'none':'inline-flex';
+        tokenSection.classList.remove('show');
+        renderFixtures();
+      }
+
+      // ===== EVENT LISTENERS =====
+      loginBtn.addEventListener('click',()=>{
+        if(adminPassword.value===ADMIN_PASS){isAdmin=true;updateAdminUI();adminPassword.value='';notify('🔓 Logged in');}
+        else alert('❌ Wrong password!');
+      });
+      
+      adminPassword.addEventListener('keypress',e=>{if(e.key==='Enter') loginBtn.click();});
+      logoutBtn.addEventListener('click',()=>{isAdmin=false;updateAdminUI();});
+      
+      saveBtn.addEventListener('click',async ()=>{
+        const gistId=getGistId();
+        if(!gistId) await createGist();
+        else await saveToCloud();
+      });
+      
+      resetBtn.addEventListener('click',resetAll);
+      
+      tokenBtn.addEventListener('click',()=>{
+        tokenSection.classList.toggle('show');
+        if(tokenSection.classList.contains('show')){
+          tokenInput.value=getToken();
+          tokenInput.focus();
+        }
+      });
+      
+      saveTokenBtn.addEventListener('click',()=>{
+        const token=tokenInput.value.trim();
+        if(token){
+          localStorage.setItem(TOKEN_KEY,token);
+          tokenSection.classList.remove('show');
+          notify('✅ Token saved securely in your browser!');
+        }else{
+          notify('❌ Please paste a valid token!','err');
+        }
+      });
+
+      // ===== INIT =====
+      loadFromCloud().then(()=>{recalc();renderAll();});
+      updateAdminUI();
+      
+      console.log('🏆 DLSAT Premier League Ready');
+      console.log('💡 Login then click "Set Token" to enter GitHub token');
+      console.log('🔒 Token stored ONLY in your browser localStorage');
+    })();
+  </script>
+</body>
+</html>
